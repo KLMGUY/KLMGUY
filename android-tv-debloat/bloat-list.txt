@@ -1,0 +1,38 @@
+# Packages removed by the debloat script (only if installed on your box).
+# Removal is per-user (no root) and fully reversible with the restore option.
+# Delete or comment out (#) any line you want to KEEP.
+
+# --- Google TV extras ---
+com.google.android.tvrecommendations   # ads/recommendations row on the home screen
+com.google.android.videos              # Google Play Movies & TV
+com.google.android.play.games          # Google Play Games
+com.google.android.music               # old Google Play Music
+com.google.android.feedback            # feedback/report service
+com.google.android.partnersetup        # partner promo setup
+
+# --- Leftover phone apps that are useless on a TV box ---
+com.android.email
+com.android.calendar
+com.android.contacts
+com.android.calculator2
+com.android.deskclock
+com.android.browser
+com.android.stk                        # SIM toolkit
+com.android.printspooler               # printing
+com.android.bips                       # built-in print service
+com.android.egg                        # Easter egg
+com.android.dreams.phototable          # photo screensaver
+com.android.wallpaper.livepicker
+com.android.musicfx
+
+# --- Common vendor bloat on generic (Amlogic/Rockchip/Allwinner) boxes ---
+com.droidlogic.appinstall
+com.droidlogic.mboxlauncher.ads
+com.android.vending.billing.InAppBillingService.COIN
+com.mbox.appmarket
+com.android.appmarket
+com.softwinner.update.ads
+
+# --- Amazon Fire TV (removal may be blocked on newer Fire OS) ---
+com.amazon.device.crashmanager
+com.amazon.tv.csapp                    # customer service app
