@@ -2,11 +2,6 @@
 .resolution-button { padding: 6px; }
 .resolution-sleep { min-width: 3.5em; text-align: center; }
 .resolution-done { color: #33d17a; }
-.resolution-weekday, .resolution-status { font-size: 0.9em; }
-.resolution-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 6px;
-  background-color: rgba(128, 128, 128, 0.35);
-}
-.resolution-dot-done { background-color: #33d17a; }
+.resolution-status { font-size: 0.9em; }
+/* 31 by 23.5 cells of 14px; see calendar() in model.js */
+.resolution-calendar { width: 434px; height: 329px; }

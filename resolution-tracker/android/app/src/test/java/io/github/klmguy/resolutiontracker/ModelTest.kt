@@ -6,6 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import java.time.DayOfWeek
 import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
@@ -28,6 +29,19 @@ class ModelTest {
         assertEquals(2, state.streak(jan1.plusDays(1)))
         assertEquals(0, state.streak(jan1.plusDays(2)))
         assertEquals(2, state.perfectDays(2026))
+    }
+
+    @Test
+    fun calendarCoversTheYearAndFindsTheTappedDay() {
+        val layout = CalendarLayout(2027, DayOfWeek.MONDAY, 3)
+        assertEquals(365, layout.days.size)
+        assertEquals(DayCell(jan1, 4f, 1.5f), layout.days.first()) // a Friday
+        for (day in layout.days) {
+            assertEquals(day.date, layout.dayAt(day.x + 0.5f, day.y + 0.5f))
+            assertTrue(day.x + 1 <= layout.width && day.y + 1 <= layout.height)
+        }
+        assertEquals(5f, CalendarLayout(2027, DayOfWeek.SUNDAY, 3).days.first().x)
+        assertEquals(2027, calendarYear(jan1.minusDays(1)))
     }
 
     @Test

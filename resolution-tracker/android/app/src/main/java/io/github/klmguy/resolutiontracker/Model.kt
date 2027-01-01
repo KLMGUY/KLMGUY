@@ -2,6 +2,7 @@ package io.github.klmguy.resolutiontracker
 
 import org.json.JSONArray
 import org.json.JSONObject
+import java.time.DayOfWeek
 import java.time.LocalDate
 
 // Tracker logic. The GNOME extension mirrors this in model.js; keep the two in step.
@@ -27,7 +28,9 @@ data class State(
     fun isDone(date: LocalDate, habit: Habit): Boolean =
         (value(date, habit) ?: 0.0) >= habit.goal
 
-    fun isPerfect(date: LocalDate): Boolean = Habit.entries.all { isDone(date, it) }
+    fun doneCount(date: LocalDate): Int = Habit.entries.count { isDone(date, it) }
+
+    fun isPerfect(date: LocalDate): Boolean = doneCount(date) == Habit.entries.size
 
     /** Consecutive perfect days. An unfinished today does not break the streak. */
     fun streak(today: LocalDate): Int {
@@ -83,6 +86,33 @@ data class State(
             parseEntries(json.getJSONArray("pending")).keys,
         )
     }
+}
+
+/** The tracker starts in 2027, so show that year even on the last days of 2026. */
+fun calendarYear(day: LocalDate): Int = maxOf(2027, day.year)
+
+data class DayCell(val date: LocalDate, val x: Float, val y: Float)
+
+/** A year as small month grids. Positions are in units of one day cell. */
+class CalendarLayout(year: Int, weekStart: DayOfWeek, columns: Int) {
+    val width = columns * 8 - 1f
+    val height = (12 + columns - 1) / columns * 8 - 0.5f
+    val months: List<DayCell> = (0 until 12).map {
+        DayCell(LocalDate.of(year, it + 1, 1), it % columns * 8f, it / columns * 8f)
+    }
+    val days: List<DayCell> = months.flatMap { month ->
+        val offset = (month.date.dayOfWeek.value - weekStart.value + 7) % 7
+        (0 until month.date.lengthOfMonth()).map {
+            DayCell(
+                month.date.plusDays(it.toLong()),
+                month.x + (offset + it) % 7,
+                month.y + 1.5f + (offset + it) / 7,
+            )
+        }
+    }
+
+    fun dayAt(x: Float, y: Float): LocalDate? =
+        days.find { x >= it.x && x < it.x + 1 && y >= it.y && y < it.y + 1 }?.date
 }
 
 /** The first tap logs the goal; later taps move in half hours. */

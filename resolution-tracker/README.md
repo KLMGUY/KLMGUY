@@ -9,7 +9,9 @@ Track three daily goals: training, Bible reading and 8 hours of sleep.
 The widget and the app keep their own copy of the data, so both work offline.
 They sync when the server is reachable. If both change the same item, the newest
 edit wins. A day is "perfect" when all three goals are met. An unfinished today
-does not break your streak. Log sleep on the day you wake up.
+does not break your streak.
+The calendar shows the whole year: the greener the day, the more goals you met. Click or
+tap a day to see or change it. Log sleep on the day you wake up.
 
 ## 1. Server
 

@@ -25,6 +25,22 @@ test('streak crosses years, survives an unfinished today, breaks on a gap', () =
     assert.equal(M.perfectDays(s, '2026'), 2);
 });
 
+test('calendar covers the year and finds the clicked day', () => {
+    const monday = M.calendar(2027, 1, 4);
+    assert.equal(monday.days.length, 365);
+    assert.equal(M.calendar(2028, 1, 4).days.length, 366);
+    // 1 January 2027 is a Friday.
+    assert.deepEqual(monday.days[0], {date: '2027-01-01', x: 4, y: 1.5});
+    assert.equal(M.calendar(2027, 0, 4).days[0].x, 5);
+    for (const d of monday.days) {
+        assert.equal(M.dayAt(monday, d.x + 0.5, d.y + 0.5), d.date);
+        assert.ok(d.x + 1 <= monday.width && d.y + 1 <= monday.height);
+    }
+    assert.equal(M.dayAt(monday, 0.5, 0.5), null);
+    assert.equal(M.calendarYear('2026-12-31'), 2027);
+    assert.equal(M.calendarYear('2028-01-01'), 2028);
+});
+
 test('sleep steps', () => {
     assert.equal(M.stepSleep(null, -0.5), 8);
     assert.equal(M.stepSleep(8, 0.5), 8.5);

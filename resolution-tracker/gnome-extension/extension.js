@@ -3,6 +3,7 @@ import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Shell from 'gi://Shell';
 import Soup from 'gi://Soup';
 import St from 'gi://St';
 
@@ -160,6 +161,73 @@ class HabitItem extends PopupMenu.PopupBaseMenuItem {
     }
 });
 
+/** The whole year, one cell per day. Click a day to open it. */
+const YearCalendar = GObject.registerClass(
+class YearCalendar extends St.DrawingArea {
+    _init(onSelect) {
+        super._init({style_class: 'resolution-calendar', reactive: true});
+        this._onSelect = onSelect;
+        this.connect('button-press-event', (_actor, event) => this._select(event));
+        this.connect('touch-event', (_actor, event) =>
+            event.type() === Clutter.EventType.TOUCH_BEGIN
+                ? this._select(event) : Clutter.EVENT_PROPAGATE);
+    }
+
+    update(state, year, selected, today) {
+        if (this._year !== year) {
+            this._year = year;
+            this._layout = Model.calendar(year, Shell.util_get_week_start(), 4);
+        }
+        this._state = state;
+        this._selected = selected;
+        this._today = today;
+        this.accessible_name = `Calendar ${year}`;
+        this.queue_repaint();
+    }
+
+    _select(event) {
+        const [ok, x, y] = this.transform_stage_point(...event.get_coords());
+        const cell = this.width / this._layout.width;
+        const date = ok ? Model.dayAt(this._layout, x / cell, y / cell) : null;
+        if (date && date <= this._today)
+            this._onSelect(date);
+        return Clutter.EVENT_STOP;
+    }
+
+    vfunc_repaint() {
+        if (!this._layout)
+            return;
+        const cr = this.get_context();
+        const [width] = this.get_surface_size();
+        const {red, green, blue} = this.get_theme_node().get_foreground_color();
+        const text = alpha => cr.setSourceRGBA(red / 255, green / 255, blue / 255, alpha);
+        cr.scale(width / this._layout.width, width / this._layout.width);
+
+        cr.setFontSize(0.85);
+        text(1);
+        for (const {month, x, y} of this._layout.months) {
+            cr.moveTo(x + 0.1, y + 1);
+            cr.showText(new Date(this._year, month, 1).toLocaleDateString(undefined, {month: 'short'}));
+        }
+        for (const {date, x, y} of this._layout.days) {
+            const done = Model.doneCount(this._state, date);
+            if (done > 0)
+                cr.setSourceRGBA(0.2, 0.82, 0.48, [0, 0.35, 0.6, 1][done]);
+            else
+                text(date > this._today ? 0.08 : 0.25);
+            cr.rectangle(x + 0.1, y + 0.1, 0.8, 0.8);
+            cr.fill();
+            if (date === this._selected) {
+                text(1);
+                cr.setLineWidth(0.12);
+                cr.rectangle(x + 0.06, y + 0.06, 0.88, 0.88);
+                cr.stroke();
+            }
+        }
+        cr.$dispose();
+    }
+});
+
 const Indicator = GObject.registerClass(
 class Indicator extends PanelMenu.Button {
     _init(extension) {
@@ -210,7 +278,10 @@ class Indicator extends PanelMenu.Button {
 
     _buildMenu() {
         const row = () => {
-            const item = new PopupMenu.PopupBaseMenuItem({activate: false, hover: false, can_focus: false});
+            const item = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
+            // Keep normal text color: these rows are not disabled, only not clickable as a whole.
+            item.remove_style_class_name('popup-inactive-menu-item');
+            item.remove_style_pseudo_class('insensitive');
             this.menu.addMenuItem(item);
             return item;
         };
@@ -250,33 +321,11 @@ class Indicator extends PanelMenu.Button {
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
-        const week = row();
-        const layout = new Clutter.GridLayout({column_spacing: 10, row_spacing: 6});
-        const grid = new St.Widget({layout_manager: layout, x_expand: true});
-        week.add_child(grid);
-        this._weekDays = [];
-        this._dots = [];
-        for (let column = 0; column < 7; column++) {
-            const label = new St.Label({
-                style_class: 'resolution-weekday', x_align: Clutter.ActorAlign.CENTER,
-            });
-            layout.attach(label, column + 1, 0, 1, 1);
-            this._weekDays.push(label);
-        }
-        Model.HABITS.forEach(({id, name}, index) => {
-            layout.attach(new St.Label({
-                text: name, x_expand: true, y_align: Clutter.ActorAlign.CENTER,
-            }), 0, index + 1, 1, 1);
-            for (let column = 0; column < 7; column++) {
-                const dot = new St.Widget({
-                    style_class: 'resolution-dot',
-                    x_align: Clutter.ActorAlign.CENTER,
-                    y_align: Clutter.ActorAlign.CENTER,
-                });
-                layout.attach(dot, column + 1, index + 1, 1, 1);
-                this._dots.push({dot, id, column});
-            }
+        this._calendar = new YearCalendar(date => {
+            this._day = date;
+            this._refresh();
         });
+        row().add_child(this._calendar);
 
         this._stats = new St.Label({x_expand: true});
         row().add_child(this._stats);
@@ -320,17 +369,8 @@ class Indicator extends PanelMenu.Button {
         else
             this._sleepLabel.remove_style_class_name('resolution-done');
 
-        this._weekDays.forEach((label, column) => {
-            label.text = format(Model.addDays(today, column - 6), {weekday: 'narrow'});
-        });
-        for (const {dot, id, column} of this._dots) {
-            if (Model.isDone(state, Model.addDays(today, column - 6), id))
-                dot.add_style_class_name('resolution-dot-done');
-            else
-                dot.remove_style_class_name('resolution-dot-done');
-        }
-
-        const year = today.slice(0, 4);
+        const year = Model.calendarYear(this._day);
+        this._calendar.update(state, year, this._day, today);
         this._stats.text =
             `Streak: ${Model.streak(state, today)}   ·   Perfect days in ${year}: ${Model.perfectDays(state, year)}`;
         this._status.text = status;

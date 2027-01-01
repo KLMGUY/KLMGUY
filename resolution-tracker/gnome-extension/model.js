@@ -66,6 +66,41 @@ export function perfectDays(state, year) {
     return [...days].filter(d => d.startsWith(`${year}-`) && isPerfect(state, d)).length;
 }
 
+/** The tracker starts in 2027, so show that year even on the last days of 2026. */
+export function calendarYear(day) {
+    return Math.max(2027, Number(day.slice(0, 4)));
+}
+
+/**
+ * Lay out a year as small month grids. Positions are in units of one day cell.
+ * weekStart is 0 for Sunday, 1 for Monday and so on.
+ */
+export function calendar(year, weekStart, columns) {
+    const months = [];
+    const days = [];
+    for (let month = 0; month < 12; month++) {
+        const x = (month % columns) * 8;
+        const y = Math.floor(month / columns) * 8;
+        months.push({month, x, y});
+        const offset = (new Date(Date.UTC(year, month, 1)).getUTCDay() - weekStart + 7) % 7;
+        const length = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+        for (let i = 0; i < length; i++) {
+            days.push({
+                date: new Date(Date.UTC(year, month, i + 1)).toISOString().slice(0, 10),
+                x: x + (offset + i) % 7,
+                y: y + 1.5 + Math.floor((offset + i) / 7),
+            });
+        }
+    }
+    return {months, days, width: columns * 8 - 1, height: Math.ceil(12 / columns) * 8 - 0.5};
+}
+
+/** The day at a position in cell units, or null. */
+export function dayAt(layout, x, y) {
+    return layout.days.find(
+        d => x >= d.x && x < d.x + 1 && y >= d.y && y < d.y + 1)?.date ?? null;
+}
+
 /** The first tap logs the goal; later taps move in half hours. */
 export function stepSleep(value, delta) {
     return value === null ? SLEEP_GOAL : Math.min(24, Math.max(0, value + delta));
