@@ -1,0 +1,8 @@
+{
+  "uuid": "resolution-tracker@klmguy.github.io",
+  "name": "Resolution Tracker",
+  "description": "Track daily training, Bible reading and 8 hours of sleep from the top bar.",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
+  "settings-schema": "org.gnome.shell.extensions.resolution-tracker",
+  "url": "https://github.com/klmguy/klmguy"
+}
