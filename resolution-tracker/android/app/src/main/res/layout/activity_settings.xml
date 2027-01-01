@@ -9,45 +9,6 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <EditText
-            android:id="@+id/url"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:hint="@string/server_address"
-            android:importantForAutofill="no"
-            android:inputType="textUri" />
-
-        <EditText
-            android:id="@+id/token"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:hint="@string/token"
-            android:importantForAutofill="no"
-            android:inputType="textVisiblePassword" />
-
-        <Switch
-            android:id="@+id/reminder"
-            android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:text="@string/remind_me"
-            android:textSize="16sp" />
-
-        <Button
-            android:id="@+id/time"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-
-        <Button
-            android:id="@+id/save"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/save" />
-
-        <TextView
-            android:id="@+id/status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" />
+        <include layout="@layout/part_settings" />
     </LinearLayout>
 </ScrollView>

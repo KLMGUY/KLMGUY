@@ -65,6 +65,21 @@ class MainActivity : Activity() {
         super.onStop()
     }
 
+    // Turning the screen recreates the activity; stay on the day being edited.
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("day", day.toString())
+        outState.putString("today", LocalDate.now().toString())
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        super.onRestoreInstanceState(savedInstanceState)
+        if (savedInstanceState.getString("today") == LocalDate.now().toString()) {
+            day = LocalDate.parse(savedInstanceState.getString("day"))
+        }
+        refresh()
+    }
+
     private fun moveDay(days: Long) {
         day = minOf(day.plusDays(days), LocalDate.now())
         refresh()

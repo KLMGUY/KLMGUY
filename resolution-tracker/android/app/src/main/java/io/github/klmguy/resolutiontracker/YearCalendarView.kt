@@ -27,6 +27,7 @@ class YearCalendarView(context: Context, attrs: AttributeSet?) : View(context, a
     }
 
     private var year = calendarYear(LocalDate.now())
+    private var columns = 3
     private var layout = newLayout()
     private var state = State()
     private var selected = LocalDate.now()
@@ -46,7 +47,7 @@ class YearCalendarView(context: Context, attrs: AttributeSet?) : View(context, a
     })
 
     private fun newLayout() =
-        CalendarLayout(year, WeekFields.of(Locale.getDefault()).firstDayOfWeek, 3)
+        CalendarLayout(year, WeekFields.of(Locale.getDefault()).firstDayOfWeek, columns)
 
     fun update(state: State, selected: LocalDate, today: LocalDate) {
         if (year != calendarYear(selected)) {
@@ -61,8 +62,16 @@ class YearCalendarView(context: Context, attrs: AttributeSet?) : View(context, a
     }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
-        val width = MeasureSpec.getSize(widthSpec)
-        setMeasuredDimension(width, (width / layout.width * layout.height).toInt())
+        val available = MeasureSpec.getSize(widthSpec)
+        val density = resources.displayMetrics.density
+        val wanted = if (available >= 440 * density) 4 else 3
+        if (columns != wanted) {
+            columns = wanted
+            layout = newLayout()
+        }
+        // Fill a phone's width, but do not grow past a comfortable size on a tablet.
+        val size = minOf(available / layout.width, MAX_CELL_DP * density)
+        setMeasuredDimension((size * layout.width).toInt(), (size * layout.height).toInt())
     }
 
     override fun onTouchEvent(event: MotionEvent) = taps.onTouchEvent(event) || super.onTouchEvent(event)
@@ -105,5 +114,9 @@ class YearCalendarView(context: Context, attrs: AttributeSet?) : View(context, a
                 date.dayOfMonth.toString(), (x + 0.5f) * size, (y + 0.7f) * size, text
             )
         }
+    }
+
+    private companion object {
+        const val MAX_CELL_DP = 24
     }
 }
