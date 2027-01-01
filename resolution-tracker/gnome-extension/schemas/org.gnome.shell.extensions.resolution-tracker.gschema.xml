@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.resolution-tracker" path="/org/gnome/shell/extensions/resolution-tracker/">
+    <key name="server-url" type="s">
+      <default>'http://localhost:8787'</default>
+      <summary>Address of the sync server</summary>
+    </key>
+    <key name="token" type="s">
+      <default>''</default>
+      <summary>Sync server token</summary>
+    </key>
+  </schema>
+</schemalist>
