@@ -1,0 +1,20 @@
+# Runs the sync server on a NAS or any Docker host.
+# Put server.py in the same folder as this file.
+services:
+  resolution-tracker:
+    image: python:3.13-alpine
+    container_name: resolution-tracker
+    # Prints the token to the log first, so it can be read in the NAS's Docker app.
+    command: >
+      sh -c "python3 /app/server.py --data /data --show-token &&
+      exec python3 -u /app/server.py --data /data"
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges
+    ports:
+      - "8787:8787"
+    volumes:
+      - ./server.py:/app/server.py:ro
+      - ./data:/data
+    restart: unless-stopped

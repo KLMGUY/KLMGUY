@@ -13,7 +13,21 @@ does not break your streak. Log sleep on the day you wake up.
 
 ## 1. Server
 
-On a machine your phone can reach (your GNOME desktop is fine):
+Run it on **one** machine that your phone and desktop can both reach.
+
+### On a NAS with Docker (such as UGREEN)
+
+1. Create a folder on the NAS, for example `docker/resolution-tracker`, and copy
+   `server/server.py` and `server/docker-compose.yml` into it.
+2. In the NAS's Docker app, create a project from that folder and its
+   `docker-compose.yml`, then start it. Over SSH, run `sudo docker compose up -d` in the folder.
+3. Open the container's log. The first line is your token.
+
+The server's address is the NAS's address with port 8787, such as `192.168.1.20:8787`.
+Reserve that address for the NAS in your router so it does not change. Your data is in
+the `data` folder next to `docker-compose.yml`.
+
+### On a Linux computer
 
 ```sh
 ./server/install.sh
@@ -29,10 +43,13 @@ python3 server/server.py --show-token
 If the machine has a firewall, allow port 8787, for example `sudo ufw allow 8787/tcp`.
 To keep the server running while you are logged out, run `loginctl enable-linger`.
 
+Your data is in `~/.local/share/resolution-tracker-server/tracker.db`.
+
+### Either way
+
 The connection is plain HTTP, so **do not open the port to the internet**. At home
 the phone syncs over Wi-Fi. To sync from elsewhere, use a VPN such as Tailscale or WireGuard.
-
-Your data is in `~/.local/share/resolution-tracker-server/tracker.db`. Include it in your backups.
+Include the data in your backups.
 
 ## 2. GNOME widget
 
@@ -46,8 +63,9 @@ Log out and back in, then run:
 gnome-extensions enable resolution-tracker@klmguy.github.io
 ```
 
-Click the check mark in the top bar, open **Settings** and enter the token. Change
-the address only if the server runs on another machine.
+Click the check mark in the top bar, open **Settings** and enter the token. If the
+server runs on another machine, such as a NAS, also change the address, for example to
+`http://192.168.1.20:8787` (include `http://`).
 
 ## 3. Android app
 
